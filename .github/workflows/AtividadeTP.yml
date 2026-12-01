@@ -25,7 +25,7 @@ jobs:
           cache-dependency-path: keys-api/pom.xml
 
       - name: Build da aplicação
-      - run: ./mvnw clean package
+        run: ./mvnw clean package
 
       - name: Login Dockerhub
         uses: docker/login-action@v3
@@ -114,31 +114,31 @@ jobs:
       - name: Realizando teste de cobertura
         run: ./mvnw clean verify
 
-rodar_container:
-    needs: [teste_cobertura,testes_unitarios,lint,avaliacao_vulnerabilidade,build_keys]
-    name: Criar e rodar container
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: .
-    steps:
-      - name: Baixar o código
-        uses: actions/checkout@v4
-
-      - name: Login Dockerhub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Instanciar container
-        run: |
-          docker compose up -d --build
-          sleep 10
-          docker compose ps
-          docker compose logs backend | tail -n 30
-
-      - name: Encerrar containers
-        if: always()
+  rodar_container:
+      needs: [teste_cobertura,testes_unitarios,lint,avaliacao_vulnerabilidade,build_keys]
+      name: Criar e rodar container
+      runs-on: ubuntu-latest
+      defaults:
         run:
-          docker compose down -v
+          working-directory: .
+      steps:
+        - name: Baixar o código
+          uses: actions/checkout@v4
+
+        - name: Login Dockerhub
+          uses: docker/login-action@v3
+          with:
+            username: ${{ secrets.DOCKERHUB_USERNAME }}
+            password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+        - name: Instanciar container
+          run: |
+            docker compose up -d --build
+            sleep 10
+            docker compose ps
+            docker compose logs backend | tail -n 30
+
+        - name: Encerrar containers
+          if: always()
+          run:
+            docker compose down -v
